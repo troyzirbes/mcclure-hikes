@@ -135,22 +135,6 @@ function Index() {
             McClure Hikes<sup>™</sup>
           </span>
         </a>
-        <nav aria-label="Main navigation">
-          <button
-            className={view !== "journal" ? "nav-link active" : "nav-link"}
-            onClick={() => goView("map")}
-          >
-            <Map size={16} />
-            Our map
-          </button>
-          <button
-            className={view === "journal" ? "nav-link active" : "nav-link"}
-            onClick={() => goView("journal")}
-          >
-            <BookOpen size={16} />
-            Trail journal
-          </button>
-        </nav>
         <div className="header-actions">
           {user ? (
             <button className="account-btn" aria-label="Sign out" onClick={() => void signOut()}>
