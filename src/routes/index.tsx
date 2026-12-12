@@ -185,14 +185,11 @@ function Index() {
             className="intro-scene"
             src={trailScene.url}
             alt="Zade, Carlos, Josh and Troy hiking a ridge trail with Athena and Nyx, painted in an animated-film style"
-            width={1904}
-            height={816}
+            width={2160}
+            height={720}
             fetchPriority="high"
           />
           <div className="intro-copy">
-            <div className="eyebrow">
-              <span /> OUR HOUSEHOLD, OUTSIDE
-            </div>
             <h1>
               A little map.
               <br className="mobile-break" /> <em>A lot of memories.</em>

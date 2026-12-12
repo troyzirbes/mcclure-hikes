@@ -157,25 +157,26 @@
 
 /* McClure Hikes: a hand-painted, animated-film storybook of summer skies and green hills. */
 :root {
-  --background: oklch(0.975 0.022 92);
-  --foreground: oklch(0.3 0.045 160);
-  --card: oklch(0.992 0.012 95);
+  --background: oklch(0.925 0.05 228);
+  --foreground: oklch(0.29 0.06 165);
+  --card: oklch(0.992 0.008 220);
   --card-foreground: var(--foreground);
-  --primary: oklch(0.47 0.105 150);
-  --primary-foreground: oklch(0.99 0.015 95);
-  --secondary: oklch(0.93 0.04 125);
-  --secondary-foreground: var(--primary);
-  --muted: oklch(0.945 0.025 100);
-  --muted-foreground: oklch(0.5 0.04 160);
-  --accent: oklch(0.92 0.045 225);
-  --accent-foreground: oklch(0.38 0.09 245);
-  --border: oklch(0.87 0.035 105);
+  --primary: oklch(0.47 0.115 150);
+  --primary-foreground: oklch(0.995 0.005 220);
+  --secondary: oklch(0.9 0.085 135);
+  --secondary-foreground: oklch(0.36 0.1 150);
+  --muted: oklch(0.95 0.03 222);
+  --muted-foreground: oklch(0.46 0.055 200);
+  --accent: oklch(0.9 0.11 95);
+  --accent-foreground: oklch(0.36 0.08 80);
+  --border: oklch(0.83 0.055 225);
   --input: var(--border);
   --ring: var(--primary);
-  --warm: oklch(0.7 0.14 65);
-  --sky: oklch(0.72 0.11 240);
-  --map-land: oklch(0.93 0.045 125);
-  --soft-green: oklch(0.88 0.065 135);
+  --warm: oklch(0.66 0.19 32);
+  --sky: oklch(0.7 0.13 240);
+  --sun: oklch(0.85 0.16 90);
+  --map-land: oklch(0.9 0.08 135);
+  --soft-green: oklch(0.86 0.1 138);
   --error: oklch(0.49 0.15 25);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
@@ -1687,55 +1688,105 @@ i.portrait {
 .intro {
   position: relative;
   isolation: isolate;
-  margin: 26px 0 30px;
+  display: flex;
+  align-items: flex-start;
+  margin: 24px 0 26px;
   padding: 0;
-  min-height: 370px;
-  border-radius: 26px;
+  aspect-ratio: 3.6 / 1;
+  min-height: 250px;
+  max-height: 340px;
+  width: 100%;
+  border-radius: 24px;
   overflow: hidden;
-  align-items: stretch;
   box-shadow: 0 14px 40px oklch(0.3 0.05 160 / 0.14);
 }
 .intro-scene {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 78% 50%;
+  object-position: 100% 62%;
+}
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, oklch(0.3 0.09 250 / 0.55), oklch(0.3 0.09 250 / 0.2) 38%, transparent 55%);
 }
 .intro-copy {
-  align-self: center;
-  margin: 28px;
-  padding: 26px 30px;
-  max-width: 400px;
-  border-radius: 20px;
-  background: color-mix(in oklab, var(--card) 88%, transparent);
-  backdrop-filter: blur(6px);
+  padding: 30px 34px;
+  max-width: 47%;
+  color: var(--primary-foreground);
+  text-shadow: 0 1px 10px oklch(0.25 0.08 250 / 0.55);
 }
 .intro-copy h1 {
-  font-size: 38px;
+  margin: 0 0 10px;
+  font-size: clamp(27px, 3.1vw, 42px);
+  line-height: 1.15;
 }
-@media (max-width: 1150px) {
+.intro-copy h1 em {
+  color: oklch(0.93 0.11 95);
+}
+.intro .intro-copy p {
+  color: var(--primary-foreground);
+  font-size: 13px;
+  max-width: 34ch;
+}
+@media (max-width: 720px) {
   .intro {
     display: block;
+    aspect-ratio: auto;
     min-height: 0;
+    max-height: none;
     overflow: visible;
-    box-shadow: none;
     border-radius: 0;
+    box-shadow: none;
+  }
+  .intro::before {
+    display: none;
   }
   .intro-scene {
     position: static;
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 2 / 1;
     border-radius: 20px;
-    object-position: 82% 50%;
   }
   .intro-copy {
-    margin: 0;
-    padding: 20px 4px 0;
+    padding: 18px 4px 0;
     max-width: none;
-    background: none;
-    backdrop-filter: none;
+    color: var(--foreground);
+    text-shadow: none;
   }
+  .intro-copy h1 em {
+    color: var(--primary);
+  }
+  .intro .intro-copy p {
+    color: var(--muted-foreground);
+  }
+}
+
+/* Summer sky fading into meadow behind the whole page. */
+.app-shell {
+  background:
+    radial-gradient(60rem 26rem at 85% -6rem, oklch(0.98 0.02 220 / 0.9), transparent 70%),
+    linear-gradient(180deg, oklch(0.84 0.085 235) 0, var(--background) 34rem, oklch(0.91 0.075 150) 100%);
+}
+.stat-icon {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.stat:nth-child(2) .stat-icon {
+  background: var(--soft-green);
+  color: var(--secondary-foreground);
+}
+.stat:nth-child(3) .stat-icon {
+  background: color-mix(in oklab, var(--warm) 22%, var(--card));
+  color: var(--warm);
+}
+.stat:nth-child(4) .stat-icon {
+  background: color-mix(in oklab, var(--sky) 28%, var(--card));
+  color: oklch(0.42 0.12 245);
 }

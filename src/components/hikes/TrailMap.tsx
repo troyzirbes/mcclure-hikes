@@ -61,7 +61,7 @@ export default function TrailMap({
             { featureType: "poi", stylers: [{ visibility: "off" }] },
             { featureType: "landscape", elementType: "geometry", stylers: [{ color: "#edf0e2" }] },
             { featureType: "water", elementType: "geometry", stylers: [{ color: "#c5d9d6" }] },
-            { featureType: "road", elementType: "geometry", stylers: [{ color: "#fffdf6" }] },
+            { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
           ],
         });
         setReady(true);
@@ -93,7 +93,7 @@ export default function TrailMap({
           path: google.maps.SymbolPath.CIRCLE,
           fillColor: h.id === selected ? "#c8854d" : "#355e49",
           fillOpacity: 1,
-          strokeColor: "#fffdf7",
+          strokeColor: "#ffffff",
           strokeWeight: 3,
           scale: 9,
           labelOrigin: new google.maps.Point(0, 2.8),
