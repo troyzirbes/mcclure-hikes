@@ -2,16 +2,25 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { hikeInput } from "./hikes";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+// Only approved household members may read, change or trigger billable lookups.
+async function requireMember(supabase: SupabaseClient<Database>) {
+  const { data, error } = await supabase.rpc("is_member");
+  if (error || data !== true) throw new Error("This Google account is not on the McClure Hikes list.");
+}
 export const findPlaces = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ query: z.string().trim().min(3).max(160) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await requireMember(context.supabase);
     const { searchPlaces } = await import("./places.server");
     return searchPlaces(data.query);
   });
 export const listHikes = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await requireMember(context.supabase);
     const { data, error } = await context.supabase
       .from("hikes")
       .select("*")
@@ -25,6 +34,7 @@ export const saveHike = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(hikeInput)
   .handler(async ({ data, context }) => {
+    await requireMember(context.supabase);
     const { getPlace } = await import("./places.server");
     const { data: existing } = data.id
       ? await context.supabase.from("hikes").select("*").eq("id", data.id).single()
@@ -44,7 +54,7 @@ export const saveHike = createServerFn({ method: "POST" })
         : await getPlace(data.placeId);
     const values = {
       ...place,
-      user_id: context.userId,
+      user_id: existing?.user_id ?? context.userId,
       hike_date: data.date,
       attendees: data.attendees,
       friends: data.friends,
@@ -69,6 +79,7 @@ export const removeHike = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data, context }) => {
+    await requireMember(context.supabase);
     const { data: photos, error: photoError } = await context.supabase
       .from("hike_photos")
       .select("storage_path")

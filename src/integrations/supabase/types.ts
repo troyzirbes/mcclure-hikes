@@ -108,6 +108,25 @@ export type Database = {
         }
         Relationships: []
       }
+      members: {
+        Row: {
+          created_at: string
+          email: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          name?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -117,6 +136,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      is_member: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

@@ -8,3 +8,5 @@
 - [x] Add Zade, Josh, Carlos and Troy quick-picks plus separate friend and pet attendees.
 - [x] Add private post-hike image uploads, captions, full-size viewing and a photo gallery.
 - [x] Verify attendee saving, private photo upload, gallery, reload persistence, removal and test-record cleanup with a temporary account.
+- [x] Google-only sign-in, approved members list managed from the dashboard, shared hikes and photos.
+- [ ] Welcome emails: Troy sends the drafted message himself after publishing (no sender domain).

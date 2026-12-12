@@ -64,10 +64,21 @@ function Index() {
   const { user, ready } = useSession();
   const qc = useQueryClient();
   const fetchHikes = useServerFn(listHikes);
+  const membership = useQuery({
+    queryKey: ["member", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("is_member");
+      if (error) throw new Error("Membership could not be checked.");
+      return data === true;
+    },
+    enabled: ready && !!user,
+    retry: false,
+  });
+  const notMember = !!user && membership.data === false;
   const query = useQuery({
     queryKey: ["hikes", user?.id],
     queryFn: () => fetchHikes(),
-    enabled: ready && !!user,
+    enabled: ready && !!user && membership.data === true,
     retry: false,
   });
   const hikes = query.data ?? [];
@@ -93,6 +104,7 @@ function Index() {
     },
   });
   const add = () => {
+    if (notMember) return;
     setPanel("add");
     setConfirmDelete(false);
   };
@@ -155,6 +167,17 @@ function Index() {
         </div>
       </header>
       <main className="main-wrap">
+        {notMember && (
+          <div className="member-notice" role="alert">
+            <p>
+              <strong>{user.email}</strong> isn’t on the McClure Hikes list, so the journal stays
+              closed. Sign out and use an approved Google account, or ask Troy to add you.
+            </p>
+            <button className="text-btn" onClick={() => void signOut()}>
+              Sign out
+            </button>
+          </div>
+        )}
         <section className="intro">
           <div>
             <div className="eyebrow">
@@ -243,7 +266,7 @@ function Index() {
                   </button>
                 )}
               </label>
-              {query.isPending && user ? (
+              {query.isPending && user && !notMember ? (
                 <p className="sidebar-message">Gathering your trail memories…</p>
               ) : query.error ? (
                 <div className="sidebar-message">
@@ -512,7 +535,7 @@ function Index() {
       <Dialog open={signIn} onOpenChange={setSignIn}>
         <DialogContent className="signin-dialog">
           <DialogTitle>Welcome to the trail journal.</DialogTitle>
-          <DialogDescription>Your own little record of days well spent outside.</DialogDescription>
+          <DialogDescription>The household’s shared record of days well spent outside.</DialogDescription>
           <SignIn />
         </DialogContent>
       </Dialog>

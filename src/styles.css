@@ -1620,3 +1620,22 @@ h1 em {
   font-family: var(--font-serif);
   font-weight: 400;
 }
+.member-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warm);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+.member-notice p {
+  margin: 0;
+  flex: 1 1 18rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

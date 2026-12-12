@@ -164,7 +164,7 @@ export default function HikePhotos({ hikeId, park }: { hikeId: string; park: str
         {upload.isPending ? <LoaderCircle className="spin" size={17} /> : <Upload size={17} />}
         <span>{upload.isPending ? "Uploading photos…" : "Add hike photos"}</span>
       </label>
-      <p className="field-help">JPEG, PNG or WebP · up to 10 MB each · private to your account</p>
+      <p className="field-help">JPEG, PNG or WebP · up to 10 MB each · visible only to household members</p>
       {message && (
         <p role="status" className="photo-status">
           {message}

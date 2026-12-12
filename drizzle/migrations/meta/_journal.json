@@ -29,6 +29,13 @@
       "when": 1797112983852,
       "tag": "0003_protect_private_hike_photo_files",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797113506179,
+      "tag": "0004_shared_members_access",
+      "breakpoints": true
     }
   ]
 }

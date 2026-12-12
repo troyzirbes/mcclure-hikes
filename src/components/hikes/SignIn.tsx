@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { lovable } from "@/integrations/lovable";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Button } from "@/components/ui/button";
 export default function SignIn() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  async function signIn(provider: "google" | "lovable") {
+  async function signIn() {
     setError("");
     setBusy(true);
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
+      const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: window.location.origin,
       });
       if (result.error) setError(result.error.message);
@@ -21,12 +20,12 @@ export default function SignIn() {
   }
   return (
     <div className="sign-in-options">
-      <p>Sign in to keep your hikes safe and search for parks.</p>
+      <p>McClure Hikes is for household members. Sign in with your approved Google account.</p>
       <Button
         variant="outline"
         className="google-signin"
         disabled={busy}
-        onClick={() => void signIn("google")}
+        onClick={() => void signIn()}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path
@@ -47,10 +46,6 @@ export default function SignIn() {
           />
         </svg>
         Continue with Google
-      </Button>
-      <Button variant="outline" disabled={busy} onClick={() => void signIn("lovable")}>
-        <LovableMark className="size-[18px]" />
-        Continue with Lovable
       </Button>
       {error && (
         <p role="alert" className="form-error">
