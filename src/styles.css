@@ -1790,3 +1790,16 @@ i.portrait {
   background: color-mix(in oklab, var(--sky) 28%, var(--card));
   color: oklch(0.42 0.12 245);
 }
+
+/* Header accents use the lighter meadow green so the top matches the rest of the page. */
+.site-header .brand-mark,
+.site-header .primary-btn {
+  background: var(--soft-green);
+  color: var(--secondary-foreground);
+}
+.site-header .primary-btn:hover {
+  background: color-mix(in oklab, var(--soft-green) 86%, var(--primary));
+}
+.nav-link.active:after {
+  background: var(--soft-green);
+}
