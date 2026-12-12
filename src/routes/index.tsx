@@ -30,6 +30,8 @@ import { supabase } from "@/integrations/supabase/client";
 import HikeForm from "@/components/hikes/HikeForm";
 import HikePhotos from "@/components/hikes/HikePhotos";
 import SignIn from "@/components/hikes/SignIn";
+import Portrait from "@/components/hikes/Portrait";
+import trailScene from "@/assets/characters/trail.webp.asset.json";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 const TrailMap = lazy(() => import("@/components/hikes/TrailMap"));
 export const Route = createFileRoute("/")({
@@ -179,7 +181,15 @@ function Index() {
           </div>
         )}
         <section className="intro">
-          <div>
+          <img
+            className="intro-scene"
+            src={trailScene.url}
+            alt="Zade, Carlos, Josh and Troy hiking a ridge trail with Athena and Nyx, painted in an animated-film style"
+            width={1904}
+            height={816}
+            fetchPriority="high"
+          />
+          <div className="intro-copy">
             <div className="eyebrow">
               <span /> OUR HOUSEHOLD, OUTSIDE
             </div>
@@ -188,14 +198,6 @@ function Index() {
               <br className="mobile-break" /> <em>A lot of memories.</em>
             </h1>
             <p>The trails we’ve taken. The people who came along. The places we’ll never forget.</p>
-          </div>
-          <div className="intro-stamp">
-            <Mountain size={29} strokeWidth={1.2} />
-            <span>
-              TAKE THE
-              <br />
-              SCENIC ROUTE
-            </span>
           </div>
         </section>
         <section className="stats" aria-label="Journal summary">
@@ -397,7 +399,7 @@ function Index() {
                           {active.attendees.length ? (
                             active.attendees.map((a, i) => (
                               <span key={`${a}-${i}`}>
-                                <i>{a.charAt(0)}</i>
+                                <Portrait name={a} />
                                 {a}
                               </span>
                             ))
@@ -415,7 +417,7 @@ function Index() {
                           {active.friends.length ? (
                             active.friends.map((name, i) => (
                               <span key={`${name}-${i}`}>
-                                <i>{name.charAt(0)}</i>
+                                <Portrait name={name} />
                                 {name}
                               </span>
                             ))
@@ -431,7 +433,12 @@ function Index() {
                         </h4>
                         <div className="attendee-tags pet-tags">
                           {active.pets.length ? (
-                            active.pets.map((name, i) => <span key={`${name}-${i}`}>{name}</span>)
+                            active.pets.map((name, i) => (
+                              <span key={`${name}-${i}`}>
+                                <Portrait name={name} />
+                                {name}
+                              </span>
+                            ))
                           ) : (
                             <p>No pets recorded.</p>
                           )}
@@ -505,7 +512,7 @@ function Index() {
         </section>
         <section className="region-note">
           <div className="region-note-icon">
-            <Mountain size={31} strokeWidth={1.2} />
+            <Portrait name="Athena" />
           </div>
           <div>
             <span className="eyebrow">THREE STATES. ENDLESS ADVENTURES.</span>

@@ -34,6 +34,7 @@ use the editor.
 - Hikes and photos are shared: RLS and server functions gate on `public.is_member()` (signed-in email in the `members` table, edited only from the Cloud dashboard); `user_id` just records the creator, set on the server.
 - Sign-in is Google only; never add another provider, since membership trusts the verified Google email.
 - Use Google Maps JavaScript for rendering and the connector gateway's Places API (New) for explicit bounded name searches and save-time location details; no browser Places calls.
+- Character artwork lives as CDN pointers in `src/assets/characters`; `src/lib/characters.ts` maps first names to portraits and `Portrait` falls back to an initial, so names stay the single key.
 - Keep journal filters and view selection in URL search parameters so navigation preserves the chosen view.
 - Keep the journal palette and typography in `src/styles.css`; use the same mountain mark for the brand and favicon.
 

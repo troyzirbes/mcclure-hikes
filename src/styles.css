@@ -155,26 +155,27 @@
   }
 }
 
-/* McClure Hikes: an earthy, quiet field journal. */
+/* McClure Hikes: a hand-painted, animated-film storybook of summer skies and green hills. */
 :root {
-  --background: oklch(0.976 0.011 86);
-  --foreground: oklch(0.31 0.03 155);
-  --card: oklch(0.994 0.005 90);
+  --background: oklch(0.975 0.022 92);
+  --foreground: oklch(0.3 0.045 160);
+  --card: oklch(0.992 0.012 95);
   --card-foreground: var(--foreground);
-  --primary: oklch(0.405 0.055 155);
-  --primary-foreground: oklch(0.99 0.01 85);
-  --secondary: oklch(0.938 0.017 110);
+  --primary: oklch(0.47 0.105 150);
+  --primary-foreground: oklch(0.99 0.015 95);
+  --secondary: oklch(0.93 0.04 125);
   --secondary-foreground: var(--primary);
-  --muted: oklch(0.945 0.012 95);
-  --muted-foreground: oklch(0.54 0.018 140);
-  --accent: oklch(0.936 0.025 132);
-  --accent-foreground: var(--primary);
-  --border: oklch(0.886 0.014 95);
+  --muted: oklch(0.945 0.025 100);
+  --muted-foreground: oklch(0.5 0.04 160);
+  --accent: oklch(0.92 0.045 225);
+  --accent-foreground: oklch(0.38 0.09 245);
+  --border: oklch(0.87 0.035 105);
   --input: var(--border);
   --ring: var(--primary);
-  --warm: oklch(0.658 0.094 55);
-  --map-land: oklch(0.937 0.025 114);
-  --soft-green: oklch(0.901 0.031 130);
+  --warm: oklch(0.7 0.14 65);
+  --sky: oklch(0.72 0.11 240);
+  --map-land: oklch(0.93 0.045 125);
+  --soft-green: oklch(0.88 0.065 135);
   --error: oklch(0.49 0.15 25);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
@@ -1638,4 +1639,103 @@ h1 em {
   flex: 1 1 18rem;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Painted characters */
+.portrait {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+}
+i.portrait {
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  background: var(--soft-green);
+}
+.household-picks button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 13px 4px 4px;
+  font-size: 11px;
+}
+.household-picks .portrait {
+  width: 34px;
+  height: 34px;
+}
+.attendee-tags .portrait {
+  width: 30px;
+  height: 30px;
+}
+.attendee-tags > span,
+.pet-tags > span {
+  padding: 4px 11px 4px 4px;
+  font-size: 11px;
+}
+.region-note-icon {
+  border: 0;
+}
+.region-note-icon .portrait {
+  width: 100%;
+  height: 100%;
+}
+.intro {
+  position: relative;
+  isolation: isolate;
+  margin: 26px 0 30px;
+  padding: 0;
+  min-height: 370px;
+  border-radius: 26px;
+  overflow: hidden;
+  align-items: stretch;
+  box-shadow: 0 14px 40px oklch(0.3 0.05 160 / 0.14);
+}
+.intro-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 50%;
+}
+.intro-copy {
+  align-self: center;
+  margin: 28px;
+  padding: 26px 30px;
+  max-width: 400px;
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+.intro-copy h1 {
+  font-size: 38px;
+}
+@media (max-width: 1150px) {
+  .intro {
+    display: block;
+    min-height: 0;
+    overflow: visible;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .intro-scene {
+    position: static;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 20px;
+    object-position: 82% 50%;
+  }
+  .intro-copy {
+    margin: 0;
+    padding: 20px 4px 0;
+    max-width: none;
+    background: none;
+    backdrop-filter: none;
+  }
 }

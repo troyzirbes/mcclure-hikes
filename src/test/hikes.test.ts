@@ -35,3 +35,14 @@ describe("Household hiking records", () => {
     expect(filterHikes(rows, "Woodland", "Pennsylvania")).toHaveLength(0);
   });
 });
+import { portraitFor } from "@/lib/characters";
+import { householdPets } from "@/lib/hikes";
+describe("Painted characters", () => {
+  it.each(["Zade", "Josh", "Carlos", "Troy", "Athena", "Nyx"])("has a portrait for %s", (n) =>
+    expect(portraitFor(n)).toBeTruthy(),
+  );
+  it("offers Athena and Nyx as household pets", () =>
+    expect(householdPets).toEqual(["Athena", "Nyx"]));
+  it("gives friends outside the household no portrait", () =>
+    expect(portraitFor("Sam")).toBeUndefined());
+});

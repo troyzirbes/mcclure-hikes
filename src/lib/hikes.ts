@@ -3,6 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 export type Hike = Database["public"]["Tables"]["hikes"]["Row"];
 export const states = ["Ohio", "Pennsylvania", "West Virginia"] as const;
 export const household = ["Zade", "Josh", "Carlos", "Troy"] as const;
+export const householdPets = ["Athena", "Nyx"] as const;
 export const hikeInput = z.object({
   id: z.string().uuid().optional(),
   placeId: z.string().min(1).max(300),

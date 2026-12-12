@@ -3,7 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Search, MapPin, ArrowLeft, Check, LoaderCircle } from "lucide-react";
 import { findPlaces, saveHike } from "@/lib/hikes.functions";
-import { splitEntries, household, type Hike, type Place } from "@/lib/hikes";
+import { splitEntries, household, householdPets, type Hike, type Place } from "@/lib/hikes";
+import Portrait from "./Portrait";
 import { useSession } from "./session";
 import SignIn from "./SignIn";
 export default function HikeForm({
@@ -169,6 +170,7 @@ export default function HikeForm({
                   );
                 }}
               >
+                <Portrait name={name} />
                 {name}
               </button>
             ))}
@@ -189,6 +191,27 @@ export default function HikeForm({
             maxLength={3000}
           />
           <label htmlFor="pets">Pets who joined</label>
+          <div className="household-picks">
+            {householdPets.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={splitEntries(pets).includes(name)}
+                onClick={() => {
+                  const current = splitEntries(pets);
+                  setPets(
+                    (current.includes(name)
+                      ? current.filter((n) => n !== name)
+                      : [...current, name]
+                    ).join(", "),
+                  );
+                }}
+              >
+                <Portrait name={name} />
+                {name}
+              </button>
+            ))}
+          </div>
           <input
             id="pets"
             placeholder="Pets’ names, separated by commas"

@@ -10,3 +10,4 @@
 - [x] Verify attendee saving, private photo upload, gallery, reload persistence, removal and test-record cleanup with a temporary account.
 - [x] Google-only sign-in, approved members list managed from the dashboard, shared hikes and photos.
 - [ ] Welcome emails: Troy sends the drafted message himself after publishing (no sender domain).
+- [x] Ghibli-style restyle: six characters (Zade, Josh, Carlos, Troy, Athena, Nyx), painted trail scene, storybook colours, characters on pickers and hike details.
