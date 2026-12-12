@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Hiking journal architecture
+- Keep the public journal shell at `/`; protected data and billable place lookups use `requireSupabaseAuth` server functions so the public SSR render never needs a session.
+- Store hike records in Lovable Cloud with owner-scoped RLS; derive ownership on the server, never from client input.
+- Use Google Maps JavaScript for rendering and the connector gateway's Places API (New) for explicit bounded name searches and save-time location details; no browser Places calls.
+- Keep journal filters and view selection in URL search parameters so navigation preserves the chosen view.
+- Keep the journal palette and typography in `src/styles.css`; use the same mountain mark for the brand and favicon.
