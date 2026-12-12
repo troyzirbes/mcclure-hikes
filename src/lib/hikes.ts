@@ -46,6 +46,45 @@ export function filterHikes(hikes: Hike[], q: string, state: string) {
         .includes(term),
   );
 }
+export type Location = {
+  placeId: string;
+  name: string;
+  address: string;
+  state: string;
+  visits: Hike[];
+  trailheads: string[];
+};
+/** One location per place: repeat visits are grouped, newest first, and trailheads are listed once. */
+export function groupByPlace(hikes: Hike[]): Location[] {
+  const places = new Map<string, Location>();
+  for (const h of hikes) {
+    const at = places.get(h.place_id) ?? {
+      placeId: h.place_id,
+      name: h.park_name,
+      address: h.address,
+      state: h.state,
+      visits: [],
+      trailheads: [],
+    };
+    at.visits.push(h);
+    places.set(h.place_id, at);
+  }
+  return [...places.values()]
+    .map((at) => {
+      const visits = [...at.visits].sort((a, b) => b.hike_date.localeCompare(a.hike_date));
+      const seen = new Set<string>();
+      const trailheads = visits
+        .flatMap((v) => v.trailheads)
+        .filter((t) => {
+          const key = t.trim().toLowerCase();
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      return { ...at, visits, trailheads };
+    })
+    .sort((a, b) => b.visits[0]!.hike_date.localeCompare(a.visits[0]!.hike_date));
+}
 export function formatDate(date: string) {
   return new Date(`${date}T12:00:00`).toLocaleDateString("en-US", {
     month: "short",

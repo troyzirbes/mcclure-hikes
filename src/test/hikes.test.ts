@@ -46,3 +46,26 @@ describe("Painted characters", () => {
   it("gives friends outside the household no portrait", () =>
     expect(portraitFor("Sam")).toBeUndefined());
 });
+import { groupByPlace } from "@/lib/hikes";
+describe("Repeat visits to the same location", () => {
+  const visit = (id: string, place: string, date: string, trailheads: string[]) =>
+    ({
+      id,
+      place_id: place,
+      park_name: `Park ${place}`,
+      address: "",
+      state: "Ohio",
+      hike_date: date,
+      trailheads,
+    }) as unknown as Hike;
+  it("lists a location once and adds new and repeat trailheads to it", () => {
+    const places = groupByPlace([
+      visit("1", "a", "2026-05-01", ["North trailhead"]),
+      visit("2", "b", "2026-06-01", ["Ridge"]),
+      visit("3", "a", "2026-12-12", ["north trailhead", "Falls trailhead"]),
+    ]);
+    expect(places.map((p) => p.placeId)).toEqual(["a", "b"]);
+    expect(places[0]!.visits.map((v) => v.id)).toEqual(["3", "1"]);
+    expect(places[0]!.trailheads).toEqual(["north trailhead", "Falls trailhead"]);
+  });
+});

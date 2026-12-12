@@ -72,7 +72,7 @@ export default function HikePhotos({ hikeId, park }: { hikeId: string; park: str
       setMessage(`${count} ${count === 1 ? "photo" : "photos"} added to this hike.`);
       setCaption("");
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ["hike-photos", hikeId] }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["hike-photos"] }),
   });
   const remove = useMutation({
     mutationFn: async (id: string) => {
@@ -87,7 +87,7 @@ export default function HikePhotos({ hikeId, park }: { hikeId: string; park: str
       setConfirm("");
       setMessage("Photo removed.");
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ["hike-photos", hikeId] }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["hike-photos"] }),
   });
   return (
     <section className="detail-section photo-section">

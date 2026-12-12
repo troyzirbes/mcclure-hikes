@@ -8,6 +8,7 @@ import {
   Map,
   BookOpen,
   Plus,
+  ArrowLeft,
   ArrowUpRight,
   Trees,
   Footprints,
@@ -24,10 +25,11 @@ import {
   LogOut,
 } from "lucide-react";
 import { listHikes, removeHike } from "@/lib/hikes.functions";
-import { filterHikes, formatDate, states, type Hike } from "@/lib/hikes";
+import { filterHikes, formatDate, groupByPlace, states, type Hike } from "@/lib/hikes";
 import { useSession } from "@/components/hikes/session";
 import { supabase } from "@/integrations/supabase/client";
 import HikeForm from "@/components/hikes/HikeForm";
+import PlacePhotos from "@/components/hikes/PlacePhotos";
 import HikePhotos from "@/components/hikes/HikePhotos";
 import SignIn from "@/components/hikes/SignIn";
 import Portrait from "@/components/hikes/Portrait";
@@ -84,15 +86,18 @@ function Index() {
     retry: false,
   });
   const hikes = query.data ?? [];
-  const visible = filterHikes(hikes, q, state);
+  const visible = filterHikes(hikes, view === "journal" ? q : "", state);
   const [selected, setSelected] = useState("");
-  const [panel, setPanel] = useState<"detail" | "add" | "edit" | null>(null);
+  const [panel, setPanel] = useState<"place" | "detail" | "add" | "edit" | null>(null);
   const [signIn, setSignIn] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const active = hikes.find((h) => h.id === selected);
+  const locations = groupByPlace(visible);
+  const here = active ? groupByPlace(hikes).find((l) => l.placeId === active.place_id) : undefined;
+  const [addAt, setAddAt] = useState<{ id: string; name: string; address: string } | null>(null);
   const select = useCallback((id: string) => {
     setSelected(id);
-    setPanel("detail");
+    setPanel("place");
     setConfirmDelete(false);
   }, []);
   const del = useServerFn(removeHike);
@@ -107,11 +112,12 @@ function Index() {
   });
   const add = () => {
     if (notMember) return;
+    setAddAt(null);
     setPanel("add");
     setConfirmDelete(false);
   };
   const goView = (v: string) => {
-    void navigate({ search: (prev) => ({ ...prev, view: v }) });
+    void navigate({ search: (prev) => ({ ...prev, view: v }), resetScroll: false });
     setPanel(null);
   };
   const parks = new Set(hikes.map((h) => h.place_id)).size;
@@ -190,13 +196,13 @@ function Index() {
         <section className="explorer">
           <div className="explorer-toolbar">
             <div className="view-switch" aria-label="View">
-              <button aria-pressed={view !== "journal"} onClick={() => goView("map")}>
-                <Map size={16} />
-                Map view
-              </button>
               <button aria-pressed={view === "journal"} onClick={() => goView("journal")}>
                 <BookOpen size={16} />
                 Journal
+              </button>
+              <button aria-pressed={view !== "journal"} onClick={() => goView("map")}>
+                <Map size={16} />
+                Map view
               </button>
             </div>
             <div className="state-filters" aria-label="Filter by state">
@@ -207,6 +213,7 @@ function Index() {
                   onClick={() =>
                     void navigate({
                       search: (prev) => ({ ...prev, state: s === "All states" ? "" : s }),
+                      resetScroll: false,
                     })
                   }
                 >
@@ -215,101 +222,112 @@ function Index() {
               ))}
             </div>
             <span className="places-count">
-              {visible.length} {visible.length === 1 ? "hike" : "hikes"} on the map
+              {locations.length} {locations.length === 1 ? "place" : "places"}{" "}
+              {view === "journal" ? "in the journal" : "on the map"}
             </span>
           </div>
           <div className={`explorer-body ${view === "journal" ? "journal-mode" : ""}`}>
-            <aside className="hike-sidebar">
-              <div className="sidebar-title">
-                <div>
-                  <span className="eyebrow">THE PLACES WE’VE BEEN</span>
-                  <h2>Our trail collection</h2>
-                </div>
-                <span className="count-badge">{visible.length}</span>
-              </div>
-              <label className="journal-search">
-                <Search size={17} />
-                <input
-                  aria-label="Search hikes"
-                  placeholder="Find a park, trail or person…"
-                  value={q}
-                  onChange={(e) =>
-                    void navigate({
-                      search: (prev) => ({ ...prev, q: e.target.value }),
-                      replace: true,
-                    })
-                  }
-                />
-                {q && (
-                  <button
-                    aria-label="Clear search"
-                    onClick={() => void navigate({ search: (prev) => ({ ...prev, q: "" }) })}
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </label>
-              {query.isPending && user && !notMember ? (
-                <p className="sidebar-message">Gathering your trail memories…</p>
-              ) : query.error ? (
-                <div className="sidebar-message">
-                  <p role="alert">Your hikes couldn’t be loaded.</p>
-                  <button className="text-btn" onClick={() => void query.refetch()}>
-                    Try again
-                  </button>
-                </div>
-              ) : visible.length ? (
-                <div className="hike-list">
-                  {visible.map((h) => (
-                    <button
-                      className={`hike-card ${selected === h.id ? "selected" : ""}`}
-                      key={h.id}
-                      onClick={() => select(h.id)}
-                    >
-                      <div className="park-icon">
-                        <Trees size={21} />
-                      </div>
-                      <div>
-                        <span className="state-label">{h.state}</span>
-                        <h3>{h.park_name}</h3>
-                        <span className="card-date">
-                          <CalendarDays size={12} />
-                          {formatDate(h.hike_date)}
-                        </span>
-                        <p>
-                          {h.trailheads.length} trailheads · {h.attendees.length + h.friends.length}{" "}
-                          hikers{h.pets.length ? ` · ${h.pets.length} pets` : ""}
-                        </p>
-                      </div>
-                      <ArrowUpRight size={16} />
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="empty-collection">
-                  <div className="empty-art">
-                    <Trees size={54} strokeWidth={1} />
-                    <Footprints size={24} strokeWidth={1.3} />
-                    <span />
+            {view === "journal" && (
+              <aside className="hike-sidebar">
+                <div className="sidebar-title">
+                  <div>
+                    <span className="eyebrow">THE PLACES WE’VE BEEN</span>
+                    <h2>Our trail collection</h2>
                   </div>
-                  <h3>
-                    {q || state ? "No hikes here just yet." : "Every story starts with a trail."}
-                  </h3>
-                  <p>
-                    {q || state
-                      ? "Try another search or state, or add a new adventure."
-                      : "Your collection is waiting for its first adventure. Let’s put a memory on the map."}
-                  </p>
-                  <button className="text-btn" onClick={add}>
-                    Log {hikes.length ? "a new" : "your first"} hike <ArrowRight size={15} />
-                  </button>
+                  <span className="count-badge">{locations.length}</span>
                 </div>
-              )}
-              <div className="sidebar-foot">
-                <Leaf size={15} />
-                <span>A few miles. A little closer together.</span>
-              </div>
-            </aside>
+                <label className="journal-search">
+                  <Search size={17} />
+                  <input
+                    aria-label="Search hikes"
+                    placeholder="Find a park, trail or person…"
+                    value={q}
+                    onChange={(e) =>
+                      void navigate({
+                        search: (prev) => ({ ...prev, q: e.target.value }),
+                        replace: true,
+                        resetScroll: false,
+                      })
+                    }
+                  />
+                  {q && (
+                    <button
+                      aria-label="Clear search"
+                      onClick={() =>
+                        void navigate({
+                          search: (prev) => ({ ...prev, q: "" }),
+                          resetScroll: false,
+                        })
+                      }
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </label>
+                {query.isPending && user && !notMember ? (
+                  <p className="sidebar-message">Gathering your trail memories…</p>
+                ) : query.error ? (
+                  <div className="sidebar-message">
+                    <p role="alert">Your hikes couldn’t be loaded.</p>
+                    <button className="text-btn" onClick={() => void query.refetch()}>
+                      Try again
+                    </button>
+                  </div>
+                ) : locations.length ? (
+                  <div className="hike-list">
+                    {locations.map((l) => (
+                      <button
+                        className={`hike-card ${active?.place_id === l.placeId ? "selected" : ""}`}
+                        key={l.placeId}
+                        onClick={() => select(l.visits[0]!.id)}
+                      >
+                        <div className="park-icon">
+                          <Trees size={21} />
+                        </div>
+                        <div>
+                          <span className="state-label">{l.state}</span>
+                          <h3>{l.name}</h3>
+                          <span className="card-date">
+                            <CalendarDays size={12} />
+                            {l.visits.length > 1
+                              ? `${l.visits.length} visits · last ${formatDate(l.visits[0]!.hike_date)}`
+                              : formatDate(l.visits[0]!.hike_date)}
+                          </span>
+                          <p>
+                            {l.trailheads.length}{" "}
+                            {l.trailheads.length === 1 ? "trailhead" : "trailheads"}
+                          </p>
+                        </div>
+                        <ArrowUpRight size={16} />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="empty-collection">
+                    <div className="empty-art">
+                      <Trees size={54} strokeWidth={1} />
+                      <Footprints size={24} strokeWidth={1.3} />
+                      <span />
+                    </div>
+                    <h3>
+                      {q || state ? "No hikes here just yet." : "Every story starts with a trail."}
+                    </h3>
+                    <p>
+                      {q || state
+                        ? "Try another search or state, or add a new adventure."
+                        : "Your collection is waiting for its first adventure. Let’s put a memory on the map."}
+                    </p>
+                    <button className="text-btn" onClick={add}>
+                      Log {hikes.length ? "a new" : "your first"} hike <ArrowRight size={15} />
+                    </button>
+                  </div>
+                )}
+                <div className="sidebar-foot">
+                  <Leaf size={15} />
+                  <span>A few miles. A little closer together.</span>
+                </div>
+              </aside>
+            )}
             {view !== "journal" && (
               <div className="map-wrap">
                 <ClientOnly
@@ -326,15 +344,23 @@ function Index() {
             {panel && (
               <aside
                 className="detail-panel"
-                aria-label={panel === "detail" ? "Hike details" : "Hike entry"}
+                aria-label={
+                  panel === "place"
+                    ? "Location"
+                    : panel === "detail"
+                      ? "Hike details"
+                      : "Hike entry"
+                }
               >
                 <div className="panel-top">
                   <span>
-                    {panel === "detail"
-                      ? "TRAIL MEMORIES"
-                      : panel === "edit"
-                        ? "EDIT YOUR HIKE"
-                        : "LOG A HIKE"}
+                    {panel === "place"
+                      ? "OUR TIMES HERE"
+                      : panel === "detail"
+                        ? "TRAIL MEMORIES"
+                        : panel === "edit"
+                          ? "EDIT YOUR HIKE"
+                          : "LOG A HIKE"}
                   </span>
                   <button
                     aria-label="Close panel"
@@ -348,16 +374,102 @@ function Index() {
                 </div>
                 {panel === "add" || panel === "edit" ? (
                   <HikeForm
-                    key={panel === "edit" ? selected : "new"}
+                    key={panel === "edit" ? selected : (addAt?.id ?? "new")}
+                    {...(panel === "add" && addAt ? { at: addAt } : {})}
                     {...(panel === "edit" && active ? { existing: active } : {})}
-                    onDone={(id) => select(id)}
+                    onDone={(id) => {
+                      setSelected(id);
+                      setConfirmDelete(false);
+                      setPanel(panel === "edit" ? "detail" : "place");
+                    }}
                   />
                 ) : (
-                  active && (
-                    <div className="hike-detail">
-                      <div className="detail-icon">
-                        <Trees size={34} strokeWidth={1.4} />
+                  active &&
+                  (panel === "place" && here ? (
+                    <div className="hike-detail place-page">
+                      <span className="state-label">{here.state}</span>
+                      <h2>{here.name}</h2>
+                      <p className="detail-address">
+                        <MapPin size={14} />
+                        {here.address}
+                      </p>
+                      <PlacePhotos
+                        key={here.placeId}
+                        hikeIds={here.visits.map((v) => v.id)}
+                        park={here.name}
+                      />
+                      <div className="place-heading">
+                        <h4>
+                          <CalendarDays size={16} />
+                          {here.visits.length === 1
+                            ? "OUR VISIT"
+                            : `OUR ${here.visits.length} VISITS`}
+                        </h4>
+                        <button
+                          className="text-btn"
+                          onClick={() => {
+                            setAddAt({ id: here.placeId, name: here.name, address: here.address });
+                            setConfirmDelete(false);
+                            setPanel("add");
+                          }}
+                        >
+                          <Plus size={14} />
+                          Add a visit
+                        </button>
                       </div>
+                      <div className="visit-list">
+                        {here.visits.map((v) => {
+                          const people = [...v.attendees, ...v.friends, ...v.pets];
+                          return (
+                            <button
+                              className="visit-row"
+                              key={v.id}
+                              aria-label={`Open the ${formatDate(v.hike_date)} visit`}
+                              onClick={() => {
+                                setSelected(v.id);
+                                setConfirmDelete(false);
+                                setPanel("detail");
+                              }}
+                            >
+                              <span className="visit-date">{formatDate(v.hike_date)}</span>
+                              <span className="visit-people">
+                                {people.length ? (
+                                  people.map((name, i) => (
+                                    <Portrait key={`${name}-${i}`} name={name} />
+                                  ))
+                                ) : (
+                                  <em>No hikers recorded</em>
+                                )}
+                              </span>
+                              <ArrowRight size={15} />
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="place-trails">
+                        <h4>
+                          <Footprints size={16} />
+                          TRAILHEADS DONE HERE
+                        </h4>
+                        <p>
+                          {here.trailheads.length
+                            ? here.trailheads.join(" · ")
+                            : "None recorded yet."}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="hike-detail">
+                      <button
+                        className="text-btn back-to-place"
+                        onClick={() => {
+                          setConfirmDelete(false);
+                          setPanel("place");
+                        }}
+                      >
+                        <ArrowLeft size={14} />
+                        All visits here
+                      </button>
                       <span className="state-label">{active.state}</span>
                       <h2>{active.park_name}</h2>
                       <p className="detail-address">
@@ -428,7 +540,7 @@ function Index() {
                       <div className="detail-section">
                         <h4>
                           <Footprints size={16} />
-                          TRAILHEADS COMPLETED
+                          TRAILHEADS ON THIS VISIT
                         </h4>
                         {active.trailheads.length ? (
                           active.trailheads.map((t, i) => (
@@ -468,7 +580,7 @@ function Index() {
                       </div>
                       {confirmDelete && (
                         <div className="delete-confirm">
-                          <p>Remove this hike from your journal?</p>
+                          <p>Remove this visit from your journal?</p>
                           <button
                             className="danger"
                             disabled={deletion.isPending}
@@ -485,7 +597,7 @@ function Index() {
                         </p>
                       )}
                     </div>
-                  )
+                  ))
                 )}
               </aside>
             )}
@@ -523,7 +635,9 @@ function Index() {
       <Dialog open={signIn} onOpenChange={setSignIn}>
         <DialogContent className="signin-dialog">
           <DialogTitle>Welcome to the trail journal.</DialogTitle>
-          <DialogDescription>The household’s shared record of days well spent outside.</DialogDescription>
+          <DialogDescription>
+            The household’s shared record of days well spent outside.
+          </DialogDescription>
           <SignIn />
         </DialogContent>
       </Dialog>

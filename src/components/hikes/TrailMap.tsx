@@ -83,6 +83,7 @@ export default function TrailMap({
           .map((h) => [h.place_id, h]),
       ).values(),
     ];
+    const activePlace = hikes.find((h) => h.id === selected)?.place_id;
     const pins = unique.map((h) => {
       const pin = new google.maps.Marker({
         map: map.current,
@@ -91,7 +92,7 @@ export default function TrailMap({
         label: { text: h.park_name, color: "#294b3c", fontSize: "12px", fontWeight: "600" },
         icon: {
           path: google.maps.SymbolPath.CIRCLE,
-          fillColor: h.id === selected ? "#c8854d" : "#355e49",
+          fillColor: h.place_id === activePlace ? "#c8854d" : "#355e49",
           fillOpacity: 1,
           strokeColor: "#ffffff",
           strokeWeight: 3,

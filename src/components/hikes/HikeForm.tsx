@@ -9,9 +9,12 @@ import { useSession } from "./session";
 import SignIn from "./SignIn";
 export default function HikeForm({
   existing,
+  at,
   onDone,
 }: {
   existing?: Hike;
+  /** Location to add another visit to, so the park is already chosen. */
+  at?: Place;
   onDone: (id: string) => void;
 }) {
   const { user } = useSession();
@@ -20,7 +23,7 @@ export default function HikeForm({
   const [place, setPlace] = useState<Place | null>(
     existing
       ? { id: existing.place_id, name: existing.park_name, address: existing.address }
-      : null,
+      : (at ?? null),
   );
   const [date, setDate] = useState(existing?.hike_date ?? "");
   const [attendees, setAttendees] = useState(existing?.attendees.join(", ") ?? "");

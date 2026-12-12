@@ -43,3 +43,5 @@ use the editor.
 - Store hike photos in the private `hike-photos` bucket with creator/hike folders and metadata in `hike_photos`; use short-lived signed URLs for display so photos stay visible to members only.
 - Keep household attendees, friends and pets as separate hike fields; household quick-picks come from the client-safe hiking model.
 - Reuse still-valid place coordinates when editing the same park; re-query Google only when the park changes or cached coordinates expire to avoid unnecessary billable lookups.
+- Each saved hike is one visit; `groupByPlace` in `src/lib/hikes.ts` groups visits by place for the list, map pin and location panel, so repeat visits never create duplicate locations.
+- Panels and lists sit in the page flow with no vertical overflow scrolling; only the location photo strip scrolls (sideways), to avoid scroll-inside-scroll.

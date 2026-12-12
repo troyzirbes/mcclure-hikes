@@ -11,3 +11,7 @@
 - [x] Google-only sign-in, approved members list managed from the dashboard, shared hikes and photos.
 - [ ] Welcome emails: Troy sends the drafted message himself after publishing (no sender domain).
 - [x] Ghibli-style restyle: six characters (Zade, Josh, Carlos, Troy, Athena, Nyx), painted trail scene, storybook colours, characters on pickers and hike details.
+- [x] Map view shows only the map (hike list and search live in Journal); Journal tab comes first; switching views or filters keeps the scroll position.
+- [x] One entry and one pin per location; repeat visits and their trailheads are listed inside that location.
+- [x] Location page: compact horizontal photo strip across all visits, then each visit's date and hikers; click a visit for full details.
+- [x] No scroll-inside-scroll: location and hike panels grow with the page rather than scrolling in their own box.
