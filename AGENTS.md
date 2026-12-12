@@ -32,6 +32,7 @@ use the editor.
 ## Hiking journal architecture
 - Keep the public journal shell at `/`; protected data and billable place lookups use `requireSupabaseAuth` server functions so the public SSR render never needs a session.
 - Hikes and photos are shared: RLS and server functions gate on `public.is_member()` (signed-in email in the `members` table, edited only from the Cloud dashboard); `user_id` just records the creator, set on the server.
+- Never write member email addresses or other personal details into code, migrations, tests or docs; add or change members as database rows only, because the repository is shared publicly.
 - Sign-in is Google only; never add another provider, since membership trusts the verified Google email.
 - Use Google Maps JavaScript for rendering and the connector gateway's Places API (New) for explicit bounded name searches and save-time location details; no browser Places calls.
 - Character artwork lives as CDN pointers in `src/assets/characters`; `src/lib/characters.ts` maps first names to portraits and `Portrait` falls back to an initial, so names stay the single key.
