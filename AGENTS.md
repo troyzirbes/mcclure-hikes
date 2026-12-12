@@ -35,3 +35,8 @@ use the editor.
 - Use Google Maps JavaScript for rendering and the connector gateway's Places API (New) for explicit bounded name searches and save-time location details; no browser Places calls.
 - Keep journal filters and view selection in URL search parameters so navigation preserves the chosen view.
 - Keep the journal palette and typography in `src/styles.css`; use the same mountain mark for the brand and favicon.
+
+- Clear cached Google coordinates daily before the 30-day retention limit; hide expired pins until save-time refresh to respect provider storage terms.
+- Store hike photos in the private `hike-photos` bucket with owner/hike folders and metadata in `hike_photos`; use short-lived signed URLs for display so attendee photos never become public.
+- Keep household attendees, friends and pets as separate hike fields; household quick-picks come from the client-safe hiking model.
+- Reuse still-valid place coordinates when editing the same park; re-query Google only when the park changes or cached coordinates expire to avoid unnecessary billable lookups.

@@ -1,0 +1,3 @@
+CREATE POLICY "View own hiking images" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'hike-photos' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+CREATE POLICY "Upload images to own hikes" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'hike-photos' AND (storage.foldername(name))[1] = (select auth.uid())::text AND (storage.foldername(name))[2] IN (SELECT id::text FROM public.hikes WHERE user_id = (select auth.uid())));
+CREATE POLICY "Remove own hiking images" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'hike-photos' AND (storage.foldername(name))[1] = (select auth.uid())::text);

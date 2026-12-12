@@ -14,18 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      hike_photos: {
+        Row: {
+          caption: string
+          created_at: string
+          hike_id: string
+          id: string
+          storage_path: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          caption?: string
+          created_at?: string
+          hike_id: string
+          id?: string
+          storage_path: string
+          user_id: string
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          hike_id?: string
+          id?: string
+          storage_path?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hike_photos_hike_id_fkey"
+            columns: ["hike_id"]
+            isOneToOne: false
+            referencedRelation: "hikes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hikes: {
         Row: {
           address: string
           attendees: string[]
           coordinates_at: string
           created_at: string
+          friends: string[]
           hike_date: string
           id: string
           latitude: number
           longitude: number
           notes: string
           park_name: string
+          pets: string[]
           place_id: string
           state: string
           trailheads: string[]
@@ -37,12 +75,14 @@ export type Database = {
           attendees?: string[]
           coordinates_at?: string
           created_at?: string
+          friends?: string[]
           hike_date: string
           id?: string
           latitude: number
           longitude: number
           notes?: string
           park_name: string
+          pets?: string[]
           place_id: string
           state: string
           trailheads?: string[]
@@ -53,12 +93,14 @@ export type Database = {
           attendees?: string[]
           coordinates_at?: string
           created_at?: string
+          friends?: string[]
           hike_date?: string
           id?: string
           latitude?: number
           longitude?: number
           notes?: string
           park_name?: string
+          pets?: string[]
           place_id?: string
           state?: string
           trailheads?: string[]

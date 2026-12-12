@@ -15,6 +15,20 @@
       "when": 1797112383913,
       "tag": "0001_expire_cached_map_coordinates",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797112969505,
+      "tag": "0002_add_hike_guests_and_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797112983852,
+      "tag": "0003_protect_private_hike_photo_files",
+      "breakpoints": true
     }
   ]
 }

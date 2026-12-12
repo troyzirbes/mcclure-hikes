@@ -1,0 +1,10 @@
+ALTER TABLE public.hikes ADD COLUMN friends text[] NOT NULL DEFAULT '{}', ADD COLUMN pets text[] NOT NULL DEFAULT '{}';
+CREATE TABLE public.hike_photos (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), hike_id uuid NOT NULL REFERENCES public.hikes(id) ON DELETE CASCADE, user_id uuid NOT NULL, storage_path text NOT NULL UNIQUE, caption text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX hike_photos_hike_idx ON public.hike_photos(hike_id);
+CREATE INDEX hike_photos_user_idx ON public.hike_photos(user_id,created_at);
+GRANT SELECT,INSERT,DELETE ON public.hike_photos TO authenticated;
+GRANT ALL ON public.hike_photos TO service_role;
+ALTER TABLE public.hike_photos ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "View own hike photos" ON public.hike_photos FOR SELECT TO authenticated USING (user_id = (select auth.uid()));
+CREATE POLICY "Add own hike photos" ON public.hike_photos FOR INSERT TO authenticated WITH CHECK (user_id = (select auth.uid()) AND EXISTS (SELECT 1 FROM public.hikes h WHERE h.id = hike_id AND h.user_id = (select auth.uid())) AND storage_path LIKE (select auth.uid())::text || '/' || hike_id::text || '/%');
+CREATE POLICY "Remove own hike photos" ON public.hike_photos FOR DELETE TO authenticated USING (user_id = (select auth.uid()));
